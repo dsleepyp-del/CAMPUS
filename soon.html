@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Новости и чаты — {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Новости и чаты</h1>
+<p class="lead">Этот раздел появится в следующей версии. Ниже макет того, как он будет выглядеть.</p>
+
+<div class="split">
+  <section>
+    <h2>Новости университета</h2>
+    <article class="note"><header><span class="subject">Деканат</span><span class="meta">сегодня</span></header>
+      <p class="topic"><mark>Расписание сессии опубликовано</mark></p>
+      <p class="hw">Проверьте даты экзаменов в своей группе до пятницы.</p></article>
+    <article class="note"><header><span class="subject">Студсовет</span><span class="meta">вчера</span></header>
+      <p class="topic"><mark>Открыт набор в волонтёры на День университета</mark></p>
+      <p class="hw">Нужны помощники на регистрацию и навигацию гостей.</p></article>
+  </section>
+  <section>
+    <h2>Чаты по интересам</h2>
+    <ul class="rooms">
+      <li><b>ИС-21</b> общий чат группы</li>
+      <li><b>Подготовка к сессии</b> вопросы и конспекты</li>
+      <li><b>Стажировки</b> вакансии и советы</li>
+      <li><b>Спорт и клубы</b> секции, турниры</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

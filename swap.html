@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Обмен вещами — {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Обмен вещами</h1>
+<p class="lead">Отдай ненужное своим студентам и забери то, что нужно тебе. Передача происходит прямо в университете.</p>
+
+<div class="tabs" aria-label="Категории">
+  <a href="{{ url_for('swap') }}" {% if cat == 'all' %}aria-current="page"{% endif %}>Все</a>
+  {% for key, c in categories.items() %}
+  <a href="{{ url_for('swap', cat=key) }}" {% if cat == key %}aria-current="page"{% endif %}>{{ c[0] }}</a>
+  {% endfor %}
+</div>
+
+<details class="panel">
+  <summary>Отдать вещь</summary>
+  {% if current_user %}
+  <form method="post" action="{{ url_for('add_item') }}" class="form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label class="wide">Что отдаёшь <input name="title" maxlength="100" required placeholder="Например, учебник по статистике"></label>
+    <label>Категория
+      <select name="category">
+        {% for key, c in categories.items() %}<option value="{{ key }}">{{ c[0] }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Где передать <input name="place" maxlength="100" placeholder="Аудитория, этаж, столовая"></label>
+    <label class="wide">Описание <input name="description" maxlength="300" placeholder="Состояние, комплектность"></label>
+    <p class="meta">Объявление от имени {{ current_user.nickname }}</p>
+    <button class="btn primary" type="submit">Добавить в ленту</button>
+  </form>
+  {% else %}<p class="meta" style="padding:0 1.1rem 1rem">Чтобы разместить объявление, <a href="{{ url_for('login') }}">войдите</a> или <a href="{{ url_for('register') }}">зарегистрируйтесь</a>.</p>{% endif %}
+</details>
+
+{% if not items %}
+  <p class="empty">В этой категории пока пусто. Отдай первую вещь.</p>
+{% endif %}
+
+<div class="grid">
+  {% for it in items %}
+  <article class="item {% if it.reserved_by %}is-reserved{% endif %}">
+    <div class="icon" aria-hidden="true">{{ categories[it.category][1] }}</div>
+    <h3>{{ it.title }}</h3>
+    {% if it.description %}<p>{{ it.description }}</p>{% endif %}
+    <p class="meta">Отдаёт: {{ it.owner }}{% if it.place %}<br>Где: {{ it.place }}{% endif %}</p>
+    {% if it.reserved_by %}
+      <p class="reserved">Забронировал(а): {{ it.reserved_by }}</p>
+      {% if current_user and it.reserved_by_user_id == current_user.id %}
+      <form method="post" action="{{ url_for('release_item', item_id=it.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <button class="btn" type="submit">Отменить бронь</button>
+      </form>
+      {% endif %}
+    {% elif current_user and it.user_id != current_user.id %}
+      <form method="post" action="{{ url_for('reserve_item', item_id=it.id) }}" class="reply">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <button class="btn primary" type="submit">Хочу забрать</button>
+      </form>
+    {% elif not current_user %}<p class="meta"><a href="{{ url_for('login') }}">Войдите</a>, чтобы забронировать вещь.</p>
+    {% else %}<p class="meta">Это ваше объявление.</p>{% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

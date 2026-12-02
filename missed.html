@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Пропустил пару — {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Пропустил пару</h1>
+<p class="lead">Выбери свою группу, найди нужную пару и задай вопрос. Был на паре? Добавь запись, это займёт полминуты.</p>
+
+<div class="tabs" role="tablist" aria-label="Группы">
+  {% for g in groups %}
+  <a href="{{ url_for('missed', group=g) }}" {% if g == group %}aria-current="page"{% endif %}>{{ g }}</a>
+  {% endfor %}
+</div>
+
+<details class="panel">
+  <summary>Добавить запись о паре</summary>
+  {% if current_user %}
+  <form method="post" action="{{ url_for('add_lesson') }}" class="form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <input type="hidden" name="grp" value="{{ group }}">
+    <label>Предмет <input name="subject" maxlength="80" required placeholder="Например, Базы данных"></label>
+    <label>Дата <input type="date" name="lesson_date" value="{{ today }}"></label>
+    <label class="wide">Что прошли <input name="topic" maxlength="200" required placeholder="Тема пары в одном предложении"></label>
+    <label class="wide">Что задали <input name="homework" maxlength="300" placeholder="Домашнее задание, дедлайн"></label>
+    <p class="meta">Публикация от имени {{ current_user.nickname }}</p>
+    <button class="btn primary" type="submit">Сохранить запись</button>
+  </form>
+  {% else %}<p class="meta" style="padding:0 1.1rem 1rem">Чтобы добавить запись, <a href="{{ url_for('login') }}">войдите</a> или <a href="{{ url_for('register') }}">зарегистрируйтесь</a>.</p>{% endif %}
+</details>
+
+{% if not lessons %}
+  <p class="empty">Для группы {{ group }} пока нет записей. Добавь первую, если был на паре.</p>
+{% endif %}
+
+{% for l in lessons %}
+<article class="note" id="lesson-{{ l.id }}">
+  <header>
+    <span class="subject">{{ l.subject }}</span>
+    <span class="meta">{{ l.lesson_date | ru_date }}</span>
+  </header>
+  <p class="topic"><mark>{{ l.topic }}</mark></p>
+  {% if l.homework %}<p class="hw"><b>Задали:</b> {{ l.homework }}</p>{% endif %}
+  <p class="meta">Записал(а): {{ l.author }}</p>
+
+  {% set thread = comments.get(l.id, []) %}
+  {% if thread %}
+  <ul class="thread">
+    {% for c in thread %}
+    <li class="{{ c.kind }}"><b>{{ c.author }}</b> {{ c.body }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if current_user %}
+  <form method="post" action="{{ url_for('add_comment', lesson_id=l.id) }}" class="reply">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <input name="body" maxlength="500" required placeholder="Вопрос или ответ" aria-label="Текст сообщения">
+    <button class="btn" name="kind" value="question" type="submit">Спросить</button>
+    <button class="btn" name="kind" value="answer" type="submit">Ответить</button>
+  </form>
+  {% else %}<p class="meta"><a href="{{ url_for('login') }}">Войдите</a>, чтобы задать вопрос или ответить.</p>{% endif %}
+</article>
+{% endfor %}
+{% endblock %}

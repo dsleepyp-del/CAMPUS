@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>.inline-form{display:inline;margin:0}.inline-form .btn{padding:.25rem .65rem;font-size:.9rem}</style>
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="{{ url_for('index') }}">{{ app_name }}</a>
+    <nav>
+      <a href="{{ url_for('missed') }}" {% if request.endpoint in ('missed',) %}aria-current="page"{% endif %}>Пропустил пару</a>
+      <a href="{{ url_for('swap') }}" {% if request.endpoint in ('swap',) %}aria-current="page"{% endif %}>Обмен вещами</a>
+      <a href="{{ url_for('soon') }}" {% if request.endpoint in ('soon',) %}aria-current="page"{% endif %}>Новости и чаты</a>
+      {% if current_user %}
+        <span class="meta">Вы вошли как <b>{{ current_user.nickname }}</b></span>
+        <form method="post" action="{{ url_for('logout') }}" class="inline-form"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn" type="submit">Выйти</button></form>
+      {% else %}
+        <a href="{{ url_for('login') }}">Войти</a>
+        <a href="{{ url_for('register') }}">Регистрация</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="flash {{ category }}" role="status">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="foot">
+    <p>{{ app_name }} — платформа для студентов. Демо-версия: все имена и данные вымышленные.</p>
+  </footer>
+
+
+</body>
+</html>

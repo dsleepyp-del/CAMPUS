@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Создать аккаунт</h1>
+<p class="lead">Придумай уникальный ник. Другие пользователи не смогут занять такой же.</p>
+<form method="post" class="panel form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  <label class="wide">Ник
+    <input name="nickname" minlength="3" maxlength="24" pattern="[A-Za-zА-Яа-яЁё0-9_]{3,24}" required autocomplete="username" placeholder="Например, Vin">
+    <span class="meta">3–24 символа: буквы, цифры и нижнее подчёркивание. Регистр не учитывается.</span>
+  </label>
+  <label class="wide">Пароль
+    <input type="password" name="password" minlength="8" required autocomplete="new-password" placeholder="Минимум 8 символов">
+  </label>
+  <label class="wide">Повтори пароль
+    <input type="password" name="confirm_password" minlength="8" required autocomplete="new-password">
+  </label>
+  <button class="btn primary" type="submit">Зарегистрироваться</button>
+  <p class="meta">Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
+</form>
+{% endblock %}

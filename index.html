@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>Пропустил пару? Узнай, что было и что задали, за минуту.</h1>
+    <p class="lead">{{ app_name }} — место, где одногруппники делятся тем, что прошли на парах, меняются ненужными вещами и следят за новостями университета.</p>
+    <p class="actions">
+      <a class="btn primary" href="{{ url_for('missed') }}">Открыть «Пропустил пару»</a>
+      <a class="btn" href="{{ url_for('swap') }}">Посмотреть обмен вещами</a>
+    </p>
+  </div>
+
+  {% if lesson %}
+  <article class="note hero-note" aria-label="Пример записи о паре">
+    <header>
+      <span class="subject">{{ lesson.subject }}</span>
+      <span class="meta">{{ lesson.grp }}, {{ lesson.lesson_date | ru_date }}</span>
+    </header>
+    <p class="topic"><mark>{{ lesson.topic }}</mark></p>
+    {% if lesson.homework %}<p class="hw"><b>Задали:</b> {{ lesson.homework }}</p>{% endif %}
+    <p class="meta">Записал(а): {{ lesson.author }}</p>
+    {% if comments %}
+    <ul class="thread">
+      {% for c in comments %}
+      <li class="{{ c.kind }}"><b>{{ c.author }}</b> {{ c.body }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </article>
+  {% endif %}
+</section>
+
+<section class="split">
+  <div>
+    <h2>Что внутри</h2>
+    <p><b>Пропустил пару.</b> Любой, кто был на паре, записывает тему и домашнее задание. Тот, кто отсутствовал, находит запись по группе и задаёт вопрос прямо под ней.</p>
+    <p><b>Обмен вещами.</b> Учебники, одежда, техника: отдаёшь ненужное своим же студентам и передаёшь прямо в университете.</p>
+    <p><b>Новости и чаты.</b> Объявления факультета и чаты по группам и интересам. <a href="{{ url_for('soon') }}">Смотреть макет</a></p>
+  </div>
+  <div>
+    <h2>Сейчас на платформе</h2>
+    <p class="big">{{ stats.lessons }}</p><p class="meta">записей о парах</p>
+    <p class="big">{{ stats.items }}</p><p class="meta">вещей ждут нового владельца</p>
+  </div>
+</section>
+
+{% if items %}
+<section>
+  <h2>Свежее в обмене</h2>
+  <div class="grid">
+    {% for it in items %}
+    <article class="item {% if it.reserved_by %}is-reserved{% endif %}">
+      <div class="icon" aria-hidden="true">{{ categories[it.category][1] }}</div>
+      <h3>{{ it.title }}</h3>
+      <p class="meta">{{ it.owner }}{% if it.place %}, {{ it.place }}{% endif %}</p>
+    </article>
+    {% endfor %}
+  </div>
+  <p><a href="{{ url_for('swap') }}">Вся лента обмена</a></p>
+</section>
+{% endif %}
+{% endblock %}

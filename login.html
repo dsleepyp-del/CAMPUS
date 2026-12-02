@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Вход — {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Войти в CAMPUS</h1>
+<form method="post" class="panel form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  <label class="wide">Ник
+    <input name="nickname" maxlength="24" required autocomplete="username">
+  </label>
+  <label class="wide">Пароль
+    <input type="password" name="password" required autocomplete="current-password">
+  </label>
+  <button class="btn primary" type="submit">Войти</button>
+  <p class="meta">Нет аккаунта? <a href="{{ url_for('register') }}">Зарегистрироваться</a></p>
+</form>
+{% endblock %}
